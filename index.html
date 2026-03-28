@@ -438,26 +438,26 @@
    DATA ENGINEERING — Dataset de 20 Registros
 ════════════════════════════════════════════════ */
 const DATASET = [
-  { id:"TXN-001", producto:"Sérum Vitamina C 30ml",    categoria:"Sérums",       cantidad:42, precio:78.50  },
-  { id:"TXN-002", producto:"Protector Solar SPF50+",   categoria:"Protectores",  cantidad:68, precio:45.00  },
-  { id:"TXN-003", producto:"Labial Matte Nude",        categoria:"Labiales",     cantidad:95, precio:22.00  },
-  { id:"TXN-004", producto:"Contorno de Ojos 15ml",    categoria:"Sérums",       cantidad:29, precio:95.00  },
-  { id:"TXN-005", producto:"Protector Solar SPF30",    categoria:"Protectores",  cantidad:51, precio:38.00  },
-  { id:"TXN-006", producto:"Sérum Retinol 0.5%",       categoria:"Sérums",       cantidad:37, precio:112.00 },
-  { id:"TXN-007", producto:"Labial Gloss Rosado",      categoria:"Labiales",     cantidad:83, precio:18.50  },
-  { id:"TXN-008", producto:"Hidratante Facial 50ml",   categoria:"Hidratantes",  cantidad:60, precio:55.00  },
-  { id:"TXN-009", producto:"Tónico de Ácido Glicólico",categoria:"Tratamientos", cantidad:33, precio:68.00  },
-  { id:"TXN-010", producto:"Base de Maquillaje Fluida",categoria:"Maquillaje",   cantidad:74, precio:42.00  },
-  { id:"TXN-011", producto:"Sérum Hialurónico 30ml",   categoria:"Sérums",       cantidad:55, precio:89.00  },
-  { id:"TXN-012", producto:"Labial Rojo Clásico",      categoria:"Labiales",     cantidad:110,precio:24.00  },
-  { id:"TXN-013", producto:"Protector Solar Tintado",  categoria:"Protectores",  cantidad:44, precio:52.00  },
-  { id:"TXN-014", producto:"Mascarilla de Arcilla",    categoria:"Tratamientos", cantidad:27, precio:35.00  },
-  { id:"TXN-015", producto:"Crema Hidratante Noche",   categoria:"Hidratantes",  cantidad:49, precio:72.00  },
-  { id:"TXN-016", producto:"Sérum Anti-Manchas",       categoria:"Sérums",       cantidad:31, precio:125.00 },
-  { id:"TXN-017", producto:"Polvo Compacto Traslúcido",categoria:"Maquillaje",   cantidad:66, precio:32.00  },
-  { id:"TXN-018", producto:"Labial Terracota Cremoso", categoria:"Labiales",     cantidad:88, precio:21.00  },
-  { id:"TXN-019", producto:"Exfoliante Facial Suave",  categoria:"Tratamientos", cantidad:40, precio:48.00  },
-  { id:"TXN-020", producto:"Aceite Facial Argán 20ml", categoria:"Hidratantes",  cantidad:22, precio:98.00  },
+  { id:"TXN-001", producto:"Sérum Vitamina C 30ml",    categoria:"Sérums",       cantidad:42, precio:180000 },
+  { id:"TXN-002", producto:"Protector Solar SPF50+",   categoria:"Protectores",  cantidad:68, precio:95000  },
+  { id:"TXN-003", producto:"Labial Matte Nude",        categoria:"Labiales",     cantidad:95, precio:45000  },
+  { id:"TXN-004", producto:"Contorno de Ojos 15ml",    categoria:"Sérums",       cantidad:29, precio:220000 },
+  { id:"TXN-005", producto:"Protector Solar SPF30",    categoria:"Protectores",  cantidad:51, precio:75000  },
+  { id:"TXN-006", producto:"Sérum Retinol 0.5%",       categoria:"Sérums",       cantidad:37, precio:260000 },
+  { id:"TXN-007", producto:"Labial Gloss Rosado",      categoria:"Labiales",     cantidad:83, precio:38000  },
+  { id:"TXN-008", producto:"Hidratante Facial 50ml",   categoria:"Hidratantes",  cantidad:60, precio:120000 },
+  { id:"TXN-009", producto:"Tónico de Ácido Glicólico",categoria:"Tratamientos", cantidad:33, precio:150000 },
+  { id:"TXN-010", producto:"Base de Maquillaje Fluida",categoria:"Maquillaje",   cantidad:74, precio:90000  },
+  { id:"TXN-011", producto:"Sérum Hialurónico 30ml",   categoria:"Sérums",       cantidad:55, precio:195000 },
+  { id:"TXN-012", producto:"Labial Rojo Clásico",      categoria:"Labiales",     cantidad:110,precio:48000  },
+  { id:"TXN-013", producto:"Protector Solar Tintado",  categoria:"Protectores",  cantidad:44, precio:110000 },
+  { id:"TXN-014", producto:"Mascarilla de Arcilla",    categoria:"Tratamientos", cantidad:27, precio:70000  },
+  { id:"TXN-015", producto:"Crema Hidratante Noche",   categoria:"Hidratantes",  cantidad:49, precio:165000 },
+  { id:"TXN-016", producto:"Sérum Anti-Manchas",       categoria:"Sérums",       cantidad:31, precio:280000 },
+  { id:"TXN-017", producto:"Polvo Compacto Traslúcido",categoria:"Maquillaje",   cantidad:66, precio:65000  },
+  { id:"TXN-018", producto:"Labial Terracota Cremoso", categoria:"Labiales",     cantidad:88, precio:42000  },
+  { id:"TXN-019", producto:"Exfoliante Facial Suave",  categoria:"Tratamientos", cantidad:40, precio:98000  },
+  { id:"TXN-020", producto:"Aceite Facial Argán 20ml", categoria:"Hidratantes",  cantidad:22, precio:210000 },
 ];
 
 /* Calcular ingreso por registro */
@@ -466,8 +466,8 @@ DATASET.forEach(d => d.ingreso = +(d.cantidad * d.precio).toFixed(2));
 /* ════════════════════════════════════════════════
    UTILIDADES
 ════════════════════════════════════════════════ */
-const fmt = v => "S/ " + v.toLocaleString("es-PE", {minimumFractionDigits:2, maximumFractionDigits:2});
-const fmtN = v => v.toLocaleString("es-PE");
+const fmt = v => "$ " + v.toLocaleString("es-CO", {minimumFractionDigits:0, maximumFractionDigits:0});
+const fmtN = v => v.toLocaleString("es-CO");
 
 /* ════════════════════════════════════════════════
    KPIs
@@ -797,8 +797,8 @@ function renderTable() {
 function updateTimestamp() {
   const now = new Date();
   document.getElementById("ts").textContent =
-    now.toLocaleDateString("es-PE",{day:"2-digit",month:"short",year:"numeric"}) + " · " +
-    now.toLocaleTimeString("es-PE",{hour:"2-digit",minute:"2-digit"});
+    now.toLocaleDateString("es-CO",{day:"2-digit",month:"short",year:"numeric"}) + " · " +
+    now.toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"});
 }
 
 /* ════════════════════════════════════════════════
