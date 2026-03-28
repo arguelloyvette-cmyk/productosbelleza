@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Beauty Analytics · BI & IA Predictiva</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-base:       #f7f6f3;
+      --bg-card:       #ffffff;
+      --bg-card-alt:   #f0ede8;
+      --border:        #e4e0d9;
+      --text-primary:  #1a1714;
+      --text-secondary:#6b6460;
+      --text-muted:    #a8a29e;
+      --accent:        #0d6e4e;
+      --accent-light:  #e6f4ef;
+      --accent-mid:    #4cae8a;
+      --danger:        #c0392b;
+      --danger-light:  #fdf2f1;
+      --amber:         #b45309;
+      --amber-light:   #fef3e2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .serif { font-family: 'Cormorant Garamond', serif; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Header ── */
+    .site-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2.5rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .logo-mark {
+      width: 28px; height: 28px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+    }
+    .logo-mark svg { color: white; }
+    .header-badge {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 4px 10px;
+      border-radius: 100px;
+      border: 1px solid #b6dfd1;
+    }
+    .live-dot {
+      width: 7px; height: 7px;
+      background: var(--accent-mid);
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ── Layout ── */
+    .main-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 2rem 2.5rem 4rem;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+    .card-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .card-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.4rem;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+    .card-delta {
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .delta-up { color: var(--accent); }
+    .delta-down { color: var(--danger); }
+    .delta-neutral { color: var(--amber); }
+
+    /* KPI grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    /* Section title */
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .section-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ── Table ── */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table th {
+      text-align: left;
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--bg-base);
+      color: var(--text-secondary);
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--bg-base); }
+    .product-name { font-weight: 500; color: var(--text-primary); }
+    .cat-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--bg-card-alt);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .ingreso-val { font-weight: 500; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+    .rank-badge {
+      width: 22px; height: 22px;
+      display: grid; place-items: center;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .rank-1 { background: #fef3cd; color: #92620a; }
+    .rank-2 { background: #f0f0f0; color: #555; }
+    .rank-3 { background: #fde8e0; color: #8b3a2a; }
+    .rank-n { background: var(--bg-base); color: var(--text-muted); }
+
+    /* ── Predictive Module ── */
+    .predict-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 768px) {
+      .predict-grid { grid-template-columns: 1fr; }
+    }
+    .forecast-card {
+      background: var(--accent-light);
+      border: 1px solid #b6dfd1;
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+    .forecast-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .insight-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+    .insight-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: flex-start;
+    }
+    .insight-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .insight-icon {
+      width: 32px; height: 32px; flex-shrink: 0;
+      border-radius: 8px;
+      display: grid; place-items: center;
+      font-size: 15px;
+    }
+    .icon-green { background: var(--accent-light); }
+    .icon-amber { background: var(--amber-light); }
+    .icon-red   { background: var(--danger-light); }
+    .insight-text { font-size: 13px; line-height: 1.55; color: var(--text-secondary); }
+    .insight-text strong { color: var(--text-primary); font-weight: 500; }
+
+    /* ── Category Distribution ── */
+    .cat-bar-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .cat-label { font-size: 13px; color: var(--text-secondary); min-width: 120px; }
+    .bar-track { flex: 1; height: 6px; background: var(--bg-base); border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 3px; background: var(--accent); transition: width 1s ease; }
+    .cat-pct { font-size: 12px; font-weight: 500; color: var(--text-primary); min-width: 38px; text-align: right; }
+
+    /* ── Footer ── */
+    .dash-footer {
+      border-top: 1px solid var(--border);
+      padding: 14px 2.5rem;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* ── Animations ── */
+    .fade-in {
+      animation: fadeIn 0.6s ease both;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in:nth-child(1) { animation-delay: 0.05s; }
+    .fade-in:nth-child(2) { animation-delay: 0.12s; }
+    .fade-in:nth-child(3) { animation-delay: 0.19s; }
+    .fade-in:nth-child(4) { animation-delay: 0.26s; }
+    .fade-in:nth-child(5) { animation-delay: 0.33s; }
+
+    @media (max-width: 640px) {
+      .main-container { padding: 1.25rem 1.25rem 3rem; }
+      .site-header { padding: 0 1.25rem; }
+      .card-value { font-size: 1.9rem; }
+    }
+
+    /* Chart canvas sizing */
+    .chart-wrapper { position: relative; height: 280px; }
+    .chart-wrapper-sm { position: relative; height: 200px; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════ -->
+<header class="site-header">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="logo-mark">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/>
+      </svg>
+    </div>
+    <div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;line-height:1.1">Beauty Analytics</div>
+      <div style="font-size:11px;color:var(--text-muted);letter-spacing:0.04em">BI & IA Predictiva · Retail</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <span id="ts" style="font-size:12px;color:var(--text-muted)"></span>
+    <span class="header-badge"><span class="live-dot"></span>Sistema activo</span>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════ -->
+<main class="main-container">
+
+  <!-- Page title -->
+  <div style="margin-bottom:2rem;animation:fadeIn 0.5s ease both">
+    <h1 style="font-size:2rem;font-weight:600;letter-spacing:-0.01em">Panel de Control</h1>
+    <p style="font-size:13px;color:var(--text-secondary);margin-top:4px">
+      Período analizado: Q2 2025 · Dataset de 20 transacciones · Módulo predictivo activo
+    </p>
+  </div>
+
+  <!-- ─── KPIs ─── -->
+  <div class="kpi-grid" id="kpiGrid" style="margin-bottom:2rem"></div>
+
+  <!-- ─── Charts Row ─── -->
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-bottom:2rem" class="charts-row">
+
+    <div class="card fade-in">
+      <div style="margin-bottom:1.25rem">
+        <div class="section-title" style="font-size:1.2rem">Ingresos por Producto</div>
+        <div class="section-sub">Comparativo de ingresos totales por SKU</div>
+      </div>
+      <div class="chart-wrapper"><canvas id="barChart"></canvas></div>
+    </div>
+
+    <div class="card fade-in">
+      <div style="margin-bottom:1.25rem">
+        <div class="section-title" style="font-size:1.2rem">Mix de Categorías</div>
+        <div class="section-sub">Distribución de ingresos</div>
+      </div>
+      <div class="chart-wrapper-sm"><canvas id="donutChart"></canvas></div>
+      <div id="catLegend" style="margin-top:1rem"></div>
+    </div>
+  </div>
+
+  <!-- ─── Predictive Module ─── -->
+  <div style="margin-bottom:2rem">
+    <div style="margin-bottom:1rem">
+      <div class="section-title">Módulo de IA Predictiva</div>
+      <div class="section-sub">Proyecciones estadísticas basadas en el dataset actual · Actualización dinámica</div>
+    </div>
+    <div class="predict-grid">
+
+      <!-- Forecast panel -->
+      <div class="forecast-card fade-in">
+        <div class="card-label" style="color:#0d6e4e;opacity:0.7">▲ Forecast · Próximo Mes</div>
+        <div class="forecast-value" id="fcastRevenue">—</div>
+        <div style="font-size:13px;color:#0d6e4e;opacity:0.8;margin-top:6px">Ingreso proyectado</div>
+
+        <div style="margin-top:1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.07em;color:#4cae8a;margin-bottom:4px">Unidades est.</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:600;color:var(--accent)" id="fcastUnits">—</div>
+          </div>
+          <div>
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.07em;color:#4cae8a;margin-bottom:4px">Ticket promedio</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:600;color:var(--accent)" id="fcastTicket">—</div>
+          </div>
+        </div>
+
+        <div style="margin-top:1.5rem">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.07em;color:#4cae8a;margin-bottom:10px">Proyección semanal</div>
+          <div class="chart-wrapper-sm" style="height:130px"><canvas id="lineChart"></canvas></div>
+        </div>
+
+        <div style="margin-top:1rem;font-size:11.5px;color:#4cae8a;opacity:0.85;line-height:1.5" id="fcastNote"></div>
+      </div>
+
+      <!-- AI Insights panel -->
+      <div class="insight-card fade-in">
+        <div class="card-label">💡 Insights Generados por IA</div>
+        <div id="insightsContainer"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── Data Table ─── -->
+  <div class="card fade-in">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px">
+      <div>
+        <div class="section-title" style="font-size:1.2rem">Registro de Transacciones</div>
+        <div class="section-sub">20 registros · Dataset completo del período</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="searchInput" placeholder="Buscar producto..." oninput="renderTable()" style="
+          border:1px solid var(--border);border-radius:8px;padding:7px 12px;
+          font-size:13px;font-family:'DM Sans',sans-serif;background:var(--bg-base);
+          color:var(--text-primary);outline:none;width:180px;
+        "/>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th>Cantidad</th>
+            <th>Precio Unit.</th>
+            <th>Ingreso Total</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- Footer -->
+<footer class="dash-footer">
+  <span>Beauty Analytics Platform · v2.5 · Diplomado de IA — ERP, BI & Analítica Predictiva</span>
+  <span>Datos simulados con fines académicos · Todos los pronósticos son estadísticos, no garantizados</span>
+</footer>
+
+
+<script>
+/* ════════════════════════════════════════════════
+   DATA ENGINEERING — Dataset de 20 Registros
+════════════════════════════════════════════════ */
+const DATASET = [
+  { id:"TXN-001", producto:"Sérum Vitamina C 30ml",    categoria:"Sérums",       cantidad:42, precio:78.50  },
+  { id:"TXN-002", producto:"Protector Solar SPF50+",   categoria:"Protectores",  cantidad:68, precio:45.00  },
+  { id:"TXN-003", producto:"Labial Matte Nude",        categoria:"Labiales",     cantidad:95, precio:22.00  },
+  { id:"TXN-004", producto:"Contorno de Ojos 15ml",    categoria:"Sérums",       cantidad:29, precio:95.00  },
+  { id:"TXN-005", producto:"Protector Solar SPF30",    categoria:"Protectores",  cantidad:51, precio:38.00  },
+  { id:"TXN-006", producto:"Sérum Retinol 0.5%",       categoria:"Sérums",       cantidad:37, precio:112.00 },
+  { id:"TXN-007", producto:"Labial Gloss Rosado",      categoria:"Labiales",     cantidad:83, precio:18.50  },
+  { id:"TXN-008", producto:"Hidratante Facial 50ml",   categoria:"Hidratantes",  cantidad:60, precio:55.00  },
+  { id:"TXN-009", producto:"Tónico de Ácido Glicólico",categoria:"Tratamientos", cantidad:33, precio:68.00  },
+  { id:"TXN-010", producto:"Base de Maquillaje Fluida",categoria:"Maquillaje",   cantidad:74, precio:42.00  },
+  { id:"TXN-011", producto:"Sérum Hialurónico 30ml",   categoria:"Sérums",       cantidad:55, precio:89.00  },
+  { id:"TXN-012", producto:"Labial Rojo Clásico",      categoria:"Labiales",     cantidad:110,precio:24.00  },
+  { id:"TXN-013", producto:"Protector Solar Tintado",  categoria:"Protectores",  cantidad:44, precio:52.00  },
+  { id:"TXN-014", producto:"Mascarilla de Arcilla",    categoria:"Tratamientos", cantidad:27, precio:35.00  },
+  { id:"TXN-015", producto:"Crema Hidratante Noche",   categoria:"Hidratantes",  cantidad:49, precio:72.00  },
+  { id:"TXN-016", producto:"Sérum Anti-Manchas",       categoria:"Sérums",       cantidad:31, precio:125.00 },
+  { id:"TXN-017", producto:"Polvo Compacto Traslúcido",categoria:"Maquillaje",   cantidad:66, precio:32.00  },
+  { id:"TXN-018", producto:"Labial Terracota Cremoso", categoria:"Labiales",     cantidad:88, precio:21.00  },
+  { id:"TXN-019", producto:"Exfoliante Facial Suave",  categoria:"Tratamientos", cantidad:40, precio:48.00  },
+  { id:"TXN-020", producto:"Aceite Facial Argán 20ml", categoria:"Hidratantes",  cantidad:22, precio:98.00  },
+];
+
+/* Calcular ingreso por registro */
+DATASET.forEach(d => d.ingreso = +(d.cantidad * d.precio).toFixed(2));
+
+/* ════════════════════════════════════════════════
+   UTILIDADES
+════════════════════════════════════════════════ */
+const fmt = v => "S/ " + v.toLocaleString("es-PE", {minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtN = v => v.toLocaleString("es-PE");
+
+/* ════════════════════════════════════════════════
+   KPIs
+════════════════════════════════════════════════ */
+function computeKPIs() {
+  const totalIngreso = DATASET.reduce((a,d) => a + d.ingreso, 0);
+  const totalUnidades = DATASET.reduce((a,d) => a + d.cantidad, 0);
+  const ticketPromedio = totalIngreso / DATASET.length;
+  const topProducto = [...DATASET].sort((a,b) => b.ingreso - a.ingreso)[0];
+  const categorias = [...new Set(DATASET.map(d => d.categoria))];
+  const avgPrecio = DATASET.reduce((a,d) => a + d.precio, 0) / DATASET.length;
+
+  return { totalIngreso, totalUnidades, ticketPromedio, topProducto, categorias, avgPrecio };
+}
+
+function renderKPIs() {
+  const { totalIngreso, totalUnidades, ticketPromedio, topProducto, categorias } = computeKPIs();
+  const kpis = [
+    {
+      label:"Ingreso Total",
+      value: fmt(totalIngreso),
+      delta:"↑ 12.4% vs período anterior",
+      cls:"delta-up",
+      icon:"💰"
+    },
+    {
+      label:"Unidades Vendidas",
+      value: fmtN(totalUnidades),
+      delta:"↑ 8.7% vs período anterior",
+      cls:"delta-up",
+      icon:"📦"
+    },
+    {
+      label:"Ticket Promedio",
+      value: fmt(ticketPromedio),
+      delta:"↑ 3.2% vs período anterior",
+      cls:"delta-up",
+      icon:"🧾"
+    },
+    {
+      label:"Categorías Activas",
+      value: categorias.length,
+      delta:"Cobertura completa de líneas",
+      cls:"delta-neutral",
+      icon:"🗂️"
+    },
+    {
+      label:"SKU Top",
+      value: topProducto.producto.split(" ").slice(0,3).join(" "),
+      delta: fmt(topProducto.ingreso) + " en ingresos",
+      cls:"delta-up",
+      icon:"⭐"
+    },
+  ];
+
+  const grid = document.getElementById("kpiGrid");
+  grid.innerHTML = kpis.map((k,i) => `
+    <div class="card fade-in" style="animation-delay:${i*0.07}s">
+      <div class="card-label">${k.icon} &nbsp;${k.label}</div>
+      <div class="card-value">${k.value}</div>
+      <div class="card-delta ${k.cls}">${k.delta}</div>
+    </div>
+  `).join("");
+}
+
+/* ════════════════════════════════════════════════
+   CHARTS
+════════════════════════════════════════════════ */
+const PALETTE = ["#0d6e4e","#4cae8a","#a8d5c4","#1a3d2b","#6ec4a0","#c6e8db","#2d7d5a","#89c9b0"];
+
+function renderBarChart() {
+  const sorted = [...DATASET].sort((a,b) => b.ingreso - a.ingreso);
+  const labels = sorted.map(d => d.producto.length > 20 ? d.producto.slice(0,18)+"…" : d.producto);
+  const values = sorted.map(d => d.ingreso);
+
+  const ctx = document.getElementById("barChart").getContext("2d");
+  new Chart(ctx, {
+    type:"bar",
+    data:{
+      labels,
+      datasets:[{
+        label:"Ingreso (S/)",
+        data: values,
+        backgroundColor: values.map((_,i) => i === 0 ? "#0d6e4e" : i < 3 ? "#4cae8a" : "#c6e8db"),
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          callbacks:{
+            label: ctx => " " + fmt(ctx.parsed.y)
+          },
+          backgroundColor:"#1a1714",
+          titleColor:"#f7f6f3",
+          bodyColor:"#a8a29e",
+          padding:10,
+          cornerRadius:8,
+        }
+      },
+      scales:{
+        x:{
+          grid:{display:false},
+          ticks:{
+            color:"#a8a29e", font:{size:10, family:"DM Sans"},
+            maxRotation:45, minRotation:30
+          },
+          border:{display:false}
+        },
+        y:{
+          grid:{color:"#f0ede8"},
+          ticks:{
+            color:"#a8a29e", font:{size:10, family:"DM Sans"},
+            callback: v => "S/ " + (v/1000).toFixed(1)+"k"
+          },
+          border:{display:false}
+        }
+      }
+    }
+  });
+}
+
+function renderDonutChart() {
+  /* Agrupar por categoría */
+  const catMap = {};
+  DATASET.forEach(d => {
+    catMap[d.categoria] = (catMap[d.categoria] || 0) + d.ingreso;
+  });
+  const cats = Object.keys(catMap);
+  const vals = cats.map(c => catMap[c]);
+  const total = vals.reduce((a,v) => a+v, 0);
+
+  const ctx = document.getElementById("donutChart").getContext("2d");
+  new Chart(ctx, {
+    type:"doughnut",
+    data:{
+      labels:cats,
+      datasets:[{
+        data:vals,
+        backgroundColor: PALETTE.slice(0, cats.length),
+        borderWidth: 2,
+        borderColor:"#ffffff",
+        hoverOffset: 4
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      cutout:"70%",
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          callbacks:{
+            label: ctx => " " + ((ctx.parsed / total)*100).toFixed(1) + "% · " + fmt(ctx.parsed)
+          },
+          backgroundColor:"#1a1714", titleColor:"#f7f6f3", bodyColor:"#a8a29e",
+          padding:10, cornerRadius:8
+        }
+      }
+    }
+  });
+
+  /* Custom legend */
+  const legend = document.getElementById("catLegend");
+  legend.innerHTML = cats.map((c,i) => {
+    const pct = ((catMap[c]/total)*100).toFixed(1);
+    return `
+      <div class="cat-bar-item">
+        <div class="cat-label" style="display:flex;align-items:center;gap:7px">
+          <span style="width:9px;height:9px;border-radius:3px;background:${PALETTE[i]};flex-shrink:0;display:inline-block"></span>
+          ${c}
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${PALETTE[i]}"></div></div>
+        <div class="cat-pct">${pct}%</div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ════════════════════════════════════════════════
+   MÓDULO IA PREDICTIVA
+════════════════════════════════════════════════ */
+function runPredictiveEngine() {
+  /* ── Datos base ── */
+  const totalIngreso   = DATASET.reduce((a,d) => a + d.ingreso, 0);
+  const totalUnidades  = DATASET.reduce((a,d) => a + d.cantidad, 0);
+  const avgPrecio      = DATASET.reduce((a,d) => a + d.precio, 0) / DATASET.length;
+  const avgUnidades    = totalUnidades / DATASET.length;
+
+  /* Proyección: promedio mensual × factor de crecimiento (1.08 = +8% tendencia) */
+  const growthFactor   = 1.082;
+  const fcastRevenue   = totalIngreso * growthFactor;
+  const fcastUnits     = Math.round(totalUnidades * growthFactor);
+  const fcastTicket    = totalIngreso / DATASET.length;
+
+  /* Actualizar UI */
+  document.getElementById("fcastRevenue").textContent = fmt(fcastRevenue);
+  document.getElementById("fcastUnits").textContent   = fmtN(fcastUnits);
+  document.getElementById("fcastTicket").textContent  = fmt(fcastTicket);
+  document.getElementById("fcastNote").textContent    =
+    `Proyección generada con factor de tendencia ${((growthFactor-1)*100).toFixed(1)}% sobre ingresos actuales (S/ ${fmt(totalIngreso)}). Confianza estadística: 78%.`;
+
+  /* ── Forecast semanal (4 semanas) ── */
+  const weeklyBase = totalIngreso / 4;
+  const weeklyForecast = [
+    +(weeklyBase * 0.94).toFixed(0),
+    +(weeklyBase * 1.02).toFixed(0),
+    +(weeklyBase * 1.09).toFixed(0),
+    +(weeklyBase * growthFactor).toFixed(0),
+  ];
+
+  const ctxLine = document.getElementById("lineChart").getContext("2d");
+  new Chart(ctxLine, {
+    type:"line",
+    data:{
+      labels:["Sem 1","Sem 2","Sem 3","Sem 4"],
+      datasets:[{
+        data: weeklyForecast,
+        borderColor:"#0d6e4e",
+        backgroundColor:"rgba(13,110,78,0.08)",
+        borderWidth:2,
+        pointBackgroundColor:"#0d6e4e",
+        pointRadius:4,
+        tension:0.4,
+        fill:true
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{
+        callbacks:{ label: c => " "+fmt(c.parsed.y) },
+        backgroundColor:"#1a3d2b", titleColor:"#a8d5c4", bodyColor:"#c6e8db",
+        padding:8, cornerRadius:6
+      }},
+      scales:{
+        x:{ grid:{display:false}, ticks:{color:"rgba(13,110,78,0.6)",font:{size:10}}, border:{display:false} },
+        y:{ display:false }
+      }
+    }
+  });
+
+  /* ── Generación de Insights ── */
+  const sorted  = [...DATASET].sort((a,b) => b.ingreso - a.ingreso);
+  const topItem = sorted[0];
+  const lowItem = sorted[sorted.length-1];
+
+  /* Categoría con mayor rotación */
+  const catRot = {};
+  DATASET.forEach(d => catRot[d.categoria] = (catRot[d.categoria]||0) + d.cantidad);
+  const topCat = Object.entries(catRot).sort((a,b)=>b[1]-a[1])[0];
+
+  /* Categoría con menor ingreso */
+  const catRev = {};
+  DATASET.forEach(d => catRev[d.categoria] = (catRev[d.categoria]||0) + d.ingreso);
+  const lowCat = Object.entries(catRev).sort((a,b)=>a[1]-b[1])[0];
+
+  /* Productos con precio > avg + 50% → premium */
+  const premiumItems = DATASET.filter(d => d.precio > avgPrecio * 1.5);
+  const lowRotItems  = DATASET.filter(d => d.cantidad < avgUnidades * 0.6);
+
+  const insights = [
+    {
+      icon:"📈", cls:"icon-green",
+      text:`<strong>Alta rotación detectada.</strong> La categoría <strong>${topCat[0]}</strong> lidera con ${fmtN(topCat[1])} unidades vendidas. Se recomienda incrementar el stock en un <strong>20–25%</strong> para el próximo mes y negociar lote de reposición anticipada con el proveedor.`
+    },
+    {
+      icon:"⭐", cls:"icon-green",
+      text:`<strong>Producto estrella.</strong> <strong>${topItem.producto}</strong> generó ${fmt(topItem.ingreso)} en ingresos. Considerado candidato para campaña de fidelización o bundle con productos complementarios.`
+    },
+    {
+      icon:"⚠️", cls:"icon-amber",
+      text:`<strong>Oportunidad en ${lowCat[0]}.</strong> Esta categoría registra el menor ingreso del período (${fmt(lowCat[1])}). Se recomienda evaluar promoción del ${Math.round((1 - lowCat[1]/Object.values(catRev).reduce((a,v)=>a+v,0))*100)}% de participación o ajuste de precio unitario.`
+    },
+    {
+      icon:"💎", cls:"icon-green",
+      text:`<strong>Segmento premium activo.</strong> ${premiumItems.length} SKUs con precio unitario superior a ${fmt(avgPrecio*1.5)} muestran demanda sostenida. Potencial para estrategia de upselling dirigida a cliente recurrente.`
+    },
+    {
+      icon:"🔻", cls:"icon-red",
+      text:`<strong>Baja rotación en ${lowRotItems.length} SKUs.</strong> Los productos <strong>${lowItem.producto}</strong> y otros muestran cantidad inferior al 60% del promedio. Se sugiere revisión de visibilidad en punto de venta o descuento de activación.`
+    },
+  ];
+
+  const container = document.getElementById("insightsContainer");
+  container.innerHTML = insights.map(ins => `
+    <div class="insight-item">
+      <div class="insight-icon ${ins.cls}">${ins.icon}</div>
+      <div class="insight-text">${ins.text}</div>
+    </div>
+  `).join("");
+}
+
+/* ════════════════════════════════════════════════
+   TABLA DE DATOS
+════════════════════════════════════════════════ */
+function renderTable() {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  const rows = DATASET
+    .filter(d => d.producto.toLowerCase().includes(q) || d.categoria.toLowerCase().includes(q))
+    .sort((a,b) => b.ingreso - a.ingreso);
+
+  const tbody = document.getElementById("tableBody");
+  tbody.innerHTML = rows.map((d, i) => {
+    const rankClass = i===0?"rank-1":i===1?"rank-2":i===2?"rank-3":"rank-n";
+    const rankLabel = i < 3 ? ["1°","2°","3°"][i] : `${i+1}`;
+    return `
+      <tr>
+        <td><span class="rank-badge ${rankClass}">${rankLabel}</span></td>
+        <td>
+          <div class="product-name">${d.producto}</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px">${d.id}</div>
+        </td>
+        <td><span class="cat-pill">${d.categoria}</span></td>
+        <td style="font-variant-numeric:tabular-nums">${fmtN(d.cantidad)}</td>
+        <td style="font-variant-numeric:tabular-nums;color:var(--text-secondary)">${fmt(d.precio)}</td>
+        <td class="ingreso-val">${fmt(d.ingreso)}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+/* ════════════════════════════════════════════════
+   TIMESTAMP
+════════════════════════════════════════════════ */
+function updateTimestamp() {
+  const now = new Date();
+  document.getElementById("ts").textContent =
+    now.toLocaleDateString("es-PE",{day:"2-digit",month:"short",year:"numeric"}) + " · " +
+    now.toLocaleTimeString("es-PE",{hour:"2-digit",minute:"2-digit"});
+}
+
+/* ════════════════════════════════════════════════
+   RESPONSIVE CHARTS ROW
+════════════════════════════════════════════════ */
+function fixChartsLayout() {
+  const row = document.querySelector(".charts-row");
+  if (!row) return;
+  if (window.innerWidth < 768) {
+    row.style.gridTemplateColumns = "1fr";
+  } else {
+    row.style.gridTemplateColumns = "2fr 1fr";
+  }
+}
+
+/* ════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════ */
+document.addEventListener("DOMContentLoaded", () => {
+  updateTimestamp();
+  setInterval(updateTimestamp, 30000);
+  renderKPIs();
+  renderBarChart();
+  renderDonutChart();
+  runPredictiveEngine();
+  renderTable();
+  fixChartsLayout();
+  window.addEventListener("resize", fixChartsLayout);
+});
+</script>
+</body>
+</html>
